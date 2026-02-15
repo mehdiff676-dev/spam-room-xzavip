@@ -6,11 +6,21 @@ from byte import xSEndMsg
 from byte import Auth_Chat
 from xHeaders import *
 from datetime import datetime
-from google.protobuf.timestamp_pb2 import Timestamp
 from concurrent.futures import ThreadPoolExecutor
 from threading import Thread
 from flask import Flask, request, jsonify
 from black9 import openroom, spmroom
+
+# حل مشكلة google.protobuf
+import google.protobuf
+try:
+    from google.protobuf.timestamp_pb2 import Timestamp
+except ImportError:
+    # تعريف بديل لـ Timestamp إذا لم يكن متاحاً
+    class Timestamp:
+        def FromNanoseconds(self, ns):
+            self.seconds = ns // 1000000000
+            self.nanos = ns % 1000000000
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)  
 
@@ -217,7 +227,7 @@ def home():
 
 def run_api():
     print("🌐 بدء تشغيل API...")
-    # التعديل الوحيد: استخدام المنفذ من متغير البيئة PORT الذي توفره Render
+    # استخدام المنفذ من متغير البيئة PORT الذي توفره Render
     port = int(os.environ.get('PORT', 10249))
     app.run(host='0.0.0.0', port=port, debug=False)
 
